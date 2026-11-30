@@ -7,7 +7,9 @@ authors = [
     { name = "A1SHARIF", email = "abzsharif569@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "pytest>=9.2.0",
+]
 
 [project.scripts]
 job-tracker = "job_tracker:main"
