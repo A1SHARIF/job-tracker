@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import date
 from enum import Enum
 
+
 class InvalidTransitionError(Exception):
     "raised when an application tries to do an invalid transition"
 
@@ -14,13 +15,21 @@ class Status(Enum):
     REJECTED = "rejected"
     WITHDRAWN = "withdrawn"
 
-allowed_Transitions: dict[Status, set[Status]]= {Status.APPLIED: {Status.ASSESSMENT, Status.INTERVIEWING, Status.REJECTED, Status.WITHDRAWN},
-                                                 Status.ASSESSMENT: {Status.INTERVIEWING, Status.REJECTED, Status.WITHDRAWN},
-                                                 Status.INTERVIEWING: {Status.OFFER, Status.REJECTED, Status.WITHDRAWN},
-                                                 Status.OFFER: set(),
-                                                 Status.REJECTED: set(),
-                                                 Status.WITHDRAWN: set()
-                                                 }
+
+allowed_Transitions: dict[Status, set[Status]] = {
+    Status.APPLIED: {
+        Status.ASSESSMENT,
+        Status.INTERVIEWING,
+        Status.REJECTED,
+        Status.WITHDRAWN,
+    },
+    Status.ASSESSMENT: {Status.INTERVIEWING, Status.REJECTED, Status.WITHDRAWN},
+    Status.INTERVIEWING: {Status.OFFER, Status.REJECTED, Status.WITHDRAWN},
+    Status.OFFER: set(),
+    Status.REJECTED: set(),
+    Status.WITHDRAWN: set(),
+}
+
 
 @dataclass
 class Application:
@@ -36,8 +45,3 @@ class Application:
             self.status = new_status
         else:
             raise InvalidTransitionError(f"Cannot change {self.status} to {new_status}")
-    
-
-
-
-

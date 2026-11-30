@@ -1,11 +1,13 @@
+import logging
 from datetime import date
+
 from job_tracker.models import Application, Status
 
-class InvalidApplicationIdError(Exception):
-    "raised when trying to get an application with an invalid application ID"
+logger = logging.getLogger(__name__)
 
-class InvalidStatusError(Exception):
-    "this is an invalid status"
+
+class InvalidApplicationIdError(Exception):
+    """Raised when no application has the given id."""
 
 
 class InMemoryRepository:
@@ -17,43 +19,25 @@ class InMemoryRepository:
         app_id = self._next_id
         self._applications[app_id] = app
         self._next_id += 1
+        logger.info("Added application %s for %s", app_id, app.company)
         return app_id
-    
+
+    def get(self, app_id: int) -> Application:
+        app = self._applications.get(app_id)
+        if app is None:
+            raise InvalidApplicationIdError(f"No application with id {app_id}")
+        return app
 
     def list_all(self) -> list[Application]:
         return sorted(self._applications.values(), key=lambda app: app.applied_on)
 
+    def list_by_status(self, status: Status) -> list[Application]:
+        return [app for app in self.list_all() if app.status == status]
 
-    def get(self, appId: int) -> Application:
-        app =  self._applications[appId]
-        if app is None:
-            raise InvalidApplicationIdError
-        else:
-             return app
-
-
-    def listByStatus(self, status):
-        applications = []
-        for application in self._applications.values():
-            if application.status == status:
-                applications.append(application)
-
-        return sorted(applications, key = lambda app: app.applied_on)
-
-
-    def followUpsDue(self, due_date: date) -> list[Application]:
-        applications = []
-        for app in self._applications.values():
-            if app.follow_up_on is not None and app.follow_up_on <= due_date:
-                applications.append(app)
-
-
-        return sorted(applications, key = lambda app: app.follow_up_on or date.min)
-
-
-
-
-    
-
-
-
+    def follow_ups_due(self, today: date) -> list[Application]:
+        due = [
+            app
+            for app in self._applications.values()
+            if app.follow_up_on is not None and app.follow_up_on <= today
+        ]
+        return sorted(due, key=lambda app: app.follow_up_on or date.min)

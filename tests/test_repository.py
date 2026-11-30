@@ -4,7 +4,10 @@ import pytest
 
 from job_tracker.models import Application, Status
 
-from job_tracker.repository import InMemoryRepository, InvalidStatusError, InvalidApplicationIdError
+from job_tracker.repository import (
+    InMemoryRepository,
+    InvalidApplicationIdError,
+)
 
 
 def make_application(status: Status = Status.APPLIED) -> Application:
@@ -15,12 +18,10 @@ def make_application(status: Status = Status.APPLIED) -> Application:
         status=status,
     )
 
+
 def test_add_appliction() -> None:
     app = make_application()
     repo = InMemoryRepository()
 
     app_id = repo.add(app)
     assert repo._applications.get(app_id) == app
-
-
- 
